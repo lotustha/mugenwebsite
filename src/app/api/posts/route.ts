@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { absolutizeMediaUrls } from "@/lib/url";
+import { postListTaxonomySelect } from "@/lib/post-taxonomy";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const exclude = searchParams.get("exclude") ?? undefined;
     const search = searchParams.get("search") ?? undefined;
+    const category = searchParams.get("category")?.trim() || undefined;
     const limit = Math.min(parseInt(searchParams.get("limit") ?? "20", 10), 50);
     const page = Math.max(parseInt(searchParams.get("page") ?? "1", 10), 1);
     const paginated = searchParams.has("page");
@@ -15,6 +17,7 @@ export async function GET(request: Request) {
     const where = {
       published: true,
       ...(exclude ? { slug: { not: exclude } } : {}),
+      ...(category ? { categories: { some: { slug: category } } } : {}),
       ...(search ? {
         OR: [
           { title: { contains: search, mode: "insensitive" as const } },
@@ -30,6 +33,7 @@ export async function GET(request: Request) {
       summary: true,
       featuredImage: true,
       createdAt: true,
+      ...postListTaxonomySelect,
     };
 
     if (paginated) {

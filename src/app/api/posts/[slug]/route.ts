@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { absolutizeMediaUrls } from "@/lib/url";
+import { postTaxonomySelect } from "@/lib/post-taxonomy";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -16,6 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
         featuredImage: true,
         featuredImageAlt: true,
         createdAt: true,
+        ...postTaxonomySelect,
       },
     });
     if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });

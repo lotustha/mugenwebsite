@@ -23,8 +23,36 @@ class AppConfig {
 GET /api/posts
 GET /api/posts?limit=20&page=1
 GET /api/posts?exclude={slug}
+GET /api/posts?category={categorySlug}
 ```
-**Response:** `List<Post>`
+- Without `page`: a bare `List<Post>`. With `page`: `{ "posts": List<Post>, "total": int, "pages": int }`.
+- `limit` — default `20`, max `50`
+- `category` — optional; only posts in that category (by category `slug`, e.g. `anime-reviews`).
+  An unknown slug returns an empty list.
+
+**Response item:**
+```json
+{
+  "id": "uuid",
+  "title": "Attack on Titan Final Season Review",
+  "slug": "attack-on-titan-final-season-review",
+  "summary": "Two-sentence summary of the article.",
+  "featuredImage": "https://...",
+  "createdAt": "2025-05-01T10:00:00Z",
+  "categories": [{ "id": "uuid", "name": "Anime Reviews", "slug": "anime-reviews" }],
+  "tags":       [{ "id": "uuid", "name": "attack on titan", "slug": "attack-on-titan" }]
+}
+```
+- `categories` — every category of the post (in practice exactly one), sorted by name. May be `[]`.
+- `tags` — up to **5** tags, sorted by name. May be `[]`. The single-post endpoint returns all of them.
+- Same `{ id, name, slug }` shape as search results and wallpapers.
+
+### Popular Posts
+```
+GET /api/posts/popular
+```
+**Response:** `List<Post>` — 5 posts, most viewed in the last 30 days (topped up with the newest).
+Items have the list fields above except `summary`, plus `viewsCount`, `categories` and `tags` (up to 5).
 
 ### Single Post
 ```
@@ -40,9 +68,12 @@ GET /api/posts/{slug}
   "content": "<p>Full HTML content...</p>",
   "featuredImage": "https://...",
   "featuredImageAlt": "...",
-  "createdAt": "2025-05-01T10:00:00Z"
+  "createdAt": "2025-05-01T10:00:00Z",
+  "categories": [{ "id": "uuid", "name": "Anime Reviews", "slug": "anime-reviews" }],
+  "tags":       [{ "id": "uuid", "name": "attack on titan", "slug": "attack-on-titan" }]
 }
 ```
+`tags` here is the full list (posts carry up to ~8).
 
 ### Reading Analytics — `view` and `read`
 
